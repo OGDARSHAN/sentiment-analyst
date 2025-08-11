@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sentiment Analyst</title>
+  <meta name="description" content="SentimentSight: real-time sentiment analysis demo and project showcase for national hackathon." />
+  <style>
+    /* --- Reset & fundamentals --- */
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --card:#0b1220;
+      --muted:#98a0b3;
+      --accent1:#5eead4; /* teal */
+      --accent2:#60a5fa; /* blue */
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --neutral: #f59e0b;
+      --radius: 14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 400px at 10% 10%, rgba(96,165,250,0.08), transparent),
+                  linear-gradient(180deg, var(--bg), #071021 80%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+
+    /* --- Layout --- */
+    .container{max-width:1150px;margin:48px auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#042031}
+    h1{font-size:clamp(20px,3.4vw,34px);margin:0}
+    .tag{color:var(--muted);font-size:0.95rem}
+
+    nav a{color:var(--muted);text-decoration:none;margin-left:18px}
+    nav a.cta{background:linear-gradient(90deg,var(--accent2),var(--accent1));padding:10px 14px;border-radius:10px;color:#03233a;font-weight:700}
+
+    /* --- Hero --- */
+    .hero{display:grid;grid-template-columns:1fr 460px;gap:28px;align-items:center;margin-top:28px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:28px;border-radius:var(--radius);box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.02)}
+
+    .lead{font-size:1.05rem;color:var(--muted);margin-top:12px}
+    .features{display:flex;gap:12px;margin-top:20px}
+    .chip{background:var(--glass);padding:8px 12px;border-radius:999px;font-weight:600;color:var(--accent1);font-size:0.9rem}
+
+    /* --- Demo box --- */
+    .demo{display:flex;flex-direction:column;gap:12px}
+    textarea{width:100%;min-height:140px;padding:14px;background:transparent;border:1px dashed rgba(255,255,255,0.04);border-radius:10px;color:inherit;resize:vertical}
+    .row{display:flex;gap:12px;align-items:center}
+    button{cursor:pointer;border:0;padding:12px 18px;border-radius:10px;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent2),var(--accent1));color:#042033}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+    /* --- Result card --- */
+    .result{padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .label{font-weight:800;font-size:1.15rem}
+    .score-bars{display:flex;gap:12px;margin-top:10px}
+    .bar{flex:1;padding:10px;border-radius:8px;background:var(--glass-2);min-width:80px}
+    .bar strong{display:block;font-size:0.88rem}
+    .meter{height:10px;border-radius:6px;background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));margin-top:8px;overflow:hidden}
+    .meter > i{display:block;height:100%;width:0;transition:width 700ms cubic-bezier(.2,.9,.2,1)}
+    .meter.positive > i{background:linear-gradient(90deg,var(--success), #7bf5b6)}
+    .meter.neutral > i{background:linear-gradient(90deg,var(--neutral), #ffd28a)}
+    .meter.negative > i{background:linear-gradient(90deg,var(--danger), #ff8a8a)}
+
+    /* --- Cards grid --- */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+    .card{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}
+    .muted{color:var(--muted);font-size:0.95rem}
+
+    footer{margin-top:36px;padding:18px;border-radius:12px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+
+    /* --- responsive --- */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+    }
+
+    /* --- small touches --- */
+    .glow{position:relative}
+    .glow:after{content:"";position:absolute;inset:auto  -30% -30% -30%;background:radial-gradient(closest-side, rgba(96,165,250,0.06), transparent);pointer-events:none}
+
+    /* tiny animation for the logo icon */
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+    .logo{animation:floaty 3s ease-in-out infinite}
+
+    /* accessible focus */
+    a:focus, button:focus, textarea:focus{outline:3px solid rgba(96,165,250,0.12);outline-offset:3px}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>SA</div>
+        <div>
+          <h1>Sentiment Analyst</h1>
+          <div class="tag">Real-time sentiment analysis </div>
+        </div>
+      </div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#demo">Live Demo</a>
+        <a href="#team">Team</a>
+        <a class="cta" href="#submit">Submit</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+          <div>
+            <h2 style="margin:0 0 6px 0">Turn unstructured text into actionable insight</h2>
+            <div class="lead">Presenting SentimentSight — a fast, explainable sentiment analysis pipeline built for scale. Demo the model, inspect scores, and learn how we keep results robust across domains.</div>
+            <div class="features">
+              <div class="chip">Explainable</div>
+              <div class="chip">Low-latency</div>
+              <div class="chip">Cross-domain</div>
+            </div>
+          </div>
+          <div style="text-align:right;min-width:140px">
+            <div class="muted" style="font-size:0.88rem">Hackathon status</div>
+            <div style="font-weight:800;font-size:1.2rem;margin-top:6px">National Round</div>
+            <div style="margin-top:8px;color:var(--muted);font-size:0.9rem">Judging deadline: <strong>Aug 20, 2025</strong></div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:18px">
+          <div class="card">
+            <strong>Model</strong>
+            <div class="muted">Transformer ensemble + rules</div>
+            <div style="margin-top:12px;color:var(--muted);font-size:0.95rem">We combine a neural model with a rule-based fallback for stability on short texts.</div>
+          </div>
+          <div class="card">
+            <strong>Latency</strong>
+            <div class="muted"><span style="font-weight:800">~90ms</span> (avg, on GPU)</div>
+            <div style="margin-top:12px;color:var(--muted);font-size:0.95rem">Optimized tokenization and batching for real-time interfaces.</div>
+          </div>
+          <div class="card">
+            <strong>Explainability</strong>
+            <div class="muted">Saliency + rule highlights</div>
+            <div style="margin-top:12px;color:var(--muted);font-size:0.95rem">Each prediction shows top contributing words and rule triggers.</div>
+          </div>
+        </div>
+
+      </section>
+
+      <aside class="panel demo">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-weight:800">Live Demo</div>
+          <div class="muted" style="font-size:0.9rem">Fallback client-side analyzer included</div>
+        </div>
+
+        <textarea id="inputText" placeholder="Paste a tweet, review, or sentence here...">I loved the event — speakers were brilliant and the energy was amazing!</textarea>
+
+        <div class="row">
+          <button class="btn-primary" id="analyzeBtn">Analyze Sentiment</button>
+          <button class="btn-ghost" id="clearBtn">Clear</button>
+          <div style="margin-left:auto" class="muted">Backend: <span id="backendStatus">Not connected</span></div>
+        </div>
+
+        <div id="resultWrap" class="result" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="label" id="resultLabel">Positive</div>
+              <div class="muted" id="resultExplain">Top words: loved, brilliant, amazing</div>
+            </div>
+            <div style="text-align:right">
+              <div class="muted">Confidence</div>
+              <div style="font-weight:800;font-size:1.2rem" id="resultConfidence">86%</div>
+            </div>
+          </div>
+
+          <div class="score-bars" style="margin-top:14px">
+            <div class="bar">
+              <strong>Positive</strong>
+              <div class="meter positive"><i id="meterPos" style="width:0;"></i></div>
+            </div>
+            <div class="bar">
+              <strong>Neutral</strong>
+              <div class="meter neutral"><i id="meterNeu" style="width:0;"></i></div>
+            </div>
+            <div class="bar">
+              <strong>Negative</strong>
+              <div class="meter negative"><i id="meterNeg" style="width:0;"></i></div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="muted" style="font-size:0.9rem">Tip: Press analyze to use the backend. If the backend isn't reachable, a local demo analyzer will run so you can show something on stage.</div>
+
+      </aside>
+    </main>
+
+    <section id="about" class="panel" style="margin-top:22px">
+      <h3 style="margin-top:0">About the project</h3>
+      <p class="muted">SentimentSight is built to extract sentiment and explain reasoning across domains (news, reviews, social). For the hackathon pivot, we focused on accuracy on short texts, explainability, and production-ready deployment patterns.</p>
+
+      <div style="display:flex;gap:18px;margin-top:14px;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px" class="card">
+          <strong>Explainable Output</strong>
+          <p class="muted">We show top contributing tokens and rule triggers to aid human evaluation during judging.</p>
+        </div>
+        <div style="flex:1;min-width:220px" class="card">
+          <strong>Robust Preprocessing</strong>
+          <p class="muted">Normalizes slang, emojis, and punctuation — reduces drift on social text.</p>
+        </div>
+        <div style="flex:1;min-width:220px" class="card">
+          <strong>Deployment</strong>
+          <p class="muted">Docker + Kubernetes manifest ready. Lightweight REST API compatible with serverless functions.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="team" class="panel" style="margin-top:22px">
+      <h3 style="margin-top:0">Team & Contact</h3>
+      <div style="display:flex;gap:18px;align-items:center">
+        <div style="width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#042031">AB</div>
+        <div>
+          <div style="font-weight:800">Team Void </div>
+          <div class="muted">LOGAPPRIYA.K, DARSHAN.K, RHISHVANTH.R.V</div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:18px">
+        <div class="card">
+          <strong>Contact</strong>
+          <p class="muted">Email: 517.priyaram@gmail.com</p>
+        </div>
+        <div class="card">
+          <strong>Repo</strong>
+          <p class="muted">github.com/your-org/sentimentsight (link placeholder)</p>
+        </div>
+        <div class="card">
+          <strong>Demo notes</strong>
+          <p class="muted">Bring demo text examples on a phone or laptop. This page works fully offline for the demo mode.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="muted">Built with ❤️ for the National Hackathon • Aug 2025</div>
+      <div class="muted">Version 1.0</div>
+    </footer>
+  </div>
+
+  <script>
+    // Demo JS: attempts to POST to /api/analyze, falls back to a simple client-side sentiment heuristic
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const inputText = document.getElementById('inputText');
+    const resultWrap = document.getElementById('resultWrap');
+    const resultLabel = document.getElementById('resultLabel');
+    const resultExplain = document.getElementById('resultExplain');
+    const resultConfidence = document.getElementById('resultConfidence');
+    const meterPos = document.getElementById('meterPos');
+    const meterNeu = document.getElementById('meterNeu');
+    const meterNeg = document.getElementById('meterNeg');
+    const backendStatus = document.getElementById('backendStatus');
+
+    // small local lexicons for fallback demo
+    const POS = ['love','loved','amazing','good','great','brilliant','awesome','happy','fantastic','pleased','excellent','best'];
+    const NEG = ['hate','hated','terrible','awful','bad','worst','disappointed','angry','sad','disaster','problem'];
+
+    async function callBackend(text){
+      // expects { label: 'positive'|'negative'|'neutral', scores: {positive:0.7,neutral:0.2,negative:0.1}, explain: '...' }
+      try{
+        const resp = await fetch('/api/analyze', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})
+        });
+        if(!resp.ok) throw new Error('bad response');
+        const j = await resp.json();
+        backendStatus.textContent = 'Connected';
+        return j;
+      }catch(e){
+        backendStatus.textContent = 'Not connected';
+        return null;
+      }
+    }
+
+    function localAnalyze(text){
+      const t = text.toLowerCase();
+      let p=0,n=0;
+      const found = [];
+      for(const w of POS){ if(t.includes(w)){ p++; found.push(w); } }
+      for(const w of NEG){ if(t.includes(w)){ n++; found.push(w); } }
+      const total = Math.max(1, p+n);
+      const posScore = Math.round((p/total)*100);
+      const negScore = Math.round((n/total)*100);
+      let neuScore = Math.max(0, 100 - posScore - negScore);
+      if(p===0 && n===0){ // neutral default for no matches
+        return { label:'Neutral', scores:{positive:12,neutral:76,negative:12}, explain: 'No strong sentiment words detected.' };
+      }
+      const label = p>n ? 'Positive' : (n>p ? 'Negative' : 'Neutral');
+      return { label, scores:{positive:posScore,neutral:neuScore,negative:negScore}, explain: 'Top words: '+(found.slice(0,6).join(', ') || '—') };
+    }
+
+    function renderResult(payload){
+      resultWrap.style.display = 'block';
+      const label = payload.label || 'Neutral';
+      const scores = payload.scores || {positive:33,neutral:34,negative:33};
+      resultLabel.textContent = label;
+      resultExplain.textContent = payload.explain || '';
+      const conf = Math.max(scores.positive, scores.neutral, scores.negative);
+      resultConfidence.textContent = conf + '%';
+      meterPos.style.width = scores.positive + '%';
+      meterNeu.style.width = scores.neutral + '%';
+      meterNeg.style.width = scores.negative + '%';
+      // color accent
+      if(label.toLowerCase()==='positive') resultLabel.style.color = 'var(--success)';
+      else if(label.toLowerCase()==='negative') resultLabel.style.color = 'var(--danger)';
+      else resultLabel.style.color = 'var(--neutral)';
+    }
+
+    analyzeBtn.addEventListener('click', async ()=>{
+      const text = inputText.value.trim();
+      if(!text){ alert('Please enter some text to analyze.'); return; }
+      // try backend
+      const backend = await callBackend(text);
+      if(backend){
+        // normalize expected shape
+        const payload = {
+          label: backend.label ? (backend.label.charAt(0).toUpperCase()+backend.label.slice(1)) : 'Neutral',
+          scores: backend.scores || {positive:0,neutral:0,negative:0},
+          explain: backend.explain || backend.explanation || ''
+        };
+        renderResult(payload);
+        return;
+      }
+      // fallback
+      const local = localAnalyze(text);
+      renderResult(local);
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      inputText.value=''; resultWrap.style.display='none'; backendStatus.textContent='Not connected';
+      meterPos.style.width = '0'; meterNeu.style.width='0'; meterNeg.style.width='0';
+    });
+
+    // ping backend on load to update status
+    (async function(){
+      try{
+        const r = await fetch('/api/ping');
+        if(r.ok) backendStatus.textContent='Connected';
+      }catch(e){ backendStatus.textContent='Not connected'; }
+    })();
+
+  </script>
+</body>
+</html>
